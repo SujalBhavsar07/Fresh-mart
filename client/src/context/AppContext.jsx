@@ -7,7 +7,13 @@ import { dummyProducts, initialCategories } from "../assets/assets";
 export const AppContext = createContext();
 
 export const AppContextProvider = ({ children }) => {
-  const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+  const backendUrl =
+    import.meta.env.VITE_BACKEND_URL ||
+    (typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+      ? "https://fresh-mart-1-iop0.onrender.com"
+      : "http://localhost:5000");
   const currency = import.meta.env.VITE_CURRENCY || "₹";
   const navigate = useNavigate();
 
