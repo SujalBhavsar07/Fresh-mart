@@ -113,7 +113,6 @@ export const footerLinks = [
       { text: "Home", url: "/" },
       { text: "All Products", url: "/products" },
       { text: "My Orders", url: "/my-orders" },
-      { text: "Admin Panel", url: "/admin/login" },
     ],
   },
   {
