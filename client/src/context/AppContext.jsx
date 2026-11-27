@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { dummyProducts, initialCategories } from "../assets/assets";
 
 export const AppContext = createContext();
 
@@ -38,8 +39,8 @@ export const AppContextProvider = ({ children }) => {
   const [showUserLogin, setShowUserLogin] = useState(false);
   const [loginModalMessage, setLoginModalMessage] = useState("");
   const [pendingCartItemId, setPendingCartItemId] = useState(null);
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState(dummyProducts || []);
+  const [categories, setCategories] = useState(initialCategories || []);
   const [searchQuery, setSearchQuery] = useState("");
 
   const [cartItems, setCartItems] = useState(() => {
@@ -93,7 +94,7 @@ export const AppContextProvider = ({ children }) => {
       const response = await fetch(`${backendUrl}/api/category/list`);
       const data = await response.json();
 
-      if (data.success && Array.isArray(data.categories)) {
+      if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
         setCategories(data.categories);
       }
     } catch (err) {
