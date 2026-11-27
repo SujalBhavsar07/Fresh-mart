@@ -4,11 +4,12 @@
   "description": "Full-stack MERN Fresh Mart Application",
   "main": "server/server.js",
   "scripts": {
-    "start": "concurrently \"npm run start --prefix server\" \"npm run dev --prefix client\"",
+    "start": "node server/server.js",
     "dev": "concurrently \"npm run server --prefix server\" \"npm run dev --prefix client\"",
     "server": "npm run server --prefix server",
     "client": "npm run dev --prefix client",
-    "build": "npm run build --prefix client",
+    "build": "npm install --prefix server",
+    "build:client": "npm run build --prefix client",
     "seed": "npm run seed --prefix server",
     "seed:admin": "npm run seed:admin --prefix server"
   },
