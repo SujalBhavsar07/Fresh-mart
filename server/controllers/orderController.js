@@ -4,6 +4,33 @@ import Cart from '../models/cartModel.js';
 import Product from '../models/productModel.js';
 import User from '../models/userModel.js';
 
+// Automatically cleanup dummy orders and product xyz
+export const cleanupDummyOrdersAndProducts = async () => {
+  try {
+    // 1. Delete dummy product named xyz
+    await Product.deleteMany({
+      $or: [
+        { name: { $regex: /^xyz$/i } },
+        { name: { $regex: /xyz/i } }
+      ]
+    });
+
+    // 2. Delete dummy test orders with item xyz or customer smit
+    await Order.deleteMany({
+      $or: [
+        { 'items.name': { $regex: /xyz/i } },
+        { userName: { $regex: /smit/i } },
+        { phone: { $regex: /7698927689/ } },
+        { address: { $regex: /smit|dobariya|jay ranchhod/i } },
+        { 'address.fullName': { $regex: /smit/i } },
+        { 'address.street': { $regex: /dobariya|jay ranchhod/i } }
+      ]
+    });
+  } catch (err) {
+    console.warn('Dummy cleanup warning:', err.message);
+  }
+};
+
 // Safe migration for existing orders missing userName (Populates real user name from User collection)
 export const migrateExistingOrdersUserName = async () => {
   try {
@@ -576,6 +603,31 @@ export const cancelOrderItem = async (req, res) => {
       order,
     });
   } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Delete Order (Admin / Seller)
+export const deleteOrder = async (req, res) => {
+  try {
+    const orderId = req.params.id || req.body.orderId;
+    if (!orderId) {
+      return res.status(400).json({ success: false, message: 'Order ID is required' });
+    }
+
+    const order = await Order.findById(orderId);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    await Order.findByIdAndDelete(orderId);
+
+    res.json({
+      success: true,
+      message: 'Order deleted successfully',
+    });
+  } catch (error) {
+    console.error('deleteOrder error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

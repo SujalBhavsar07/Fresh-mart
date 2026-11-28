@@ -86,6 +86,36 @@ const Orders = () => {
     }
   };
 
+  // Delete Order (Seller / Admin)
+  const handleDeleteOrder = async (orderId) => {
+    if (!window.confirm(`Are you sure you want to delete order ${orderId}? This cannot be undone.`)) {
+      return;
+    }
+
+    // Optimistically remove from state
+    setOrders((prev) => prev.filter((order) => order._id !== orderId));
+    toast.success('Order deleted successfully');
+
+    const activeToken = sellerToken || token;
+    if (activeToken) {
+      try {
+        const response = await fetch(`${backendUrl}/api/order/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', token: activeToken },
+          body: JSON.stringify({ orderId }),
+        });
+        const data = await response.json();
+        if (!data.success) {
+          toast.error(data.message || 'Failed to delete order on server');
+          fetchSellerOrders();
+        }
+      } catch (e) {
+        console.warn('Failed to delete order on server:', e.message);
+        fetchSellerOrders();
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex-1 py-10 text-center text-gray-500">
@@ -227,12 +257,21 @@ const Orders = () => {
 
                         {/* Actions */}
                         <td className="px-4 py-4 text-right align-top whitespace-nowrap">
-                          <button
-                            onClick={() => handleStatusChange(order._id, order.status || 'Confirmed')}
-                            className="px-3 py-1 bg-primary/10 text-primary hover:bg-primary/20 rounded text-xs font-medium cursor-pointer transition"
-                          >
-                            Update
-                          </button>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => handleStatusChange(order._id, order.status || 'Confirmed')}
+                              className="px-2.5 py-1 bg-primary/10 text-primary hover:bg-primary/20 rounded text-xs font-medium cursor-pointer transition"
+                            >
+                              Update
+                            </button>
+                            <button
+                              onClick={() => handleDeleteOrder(order._id)}
+                              title="Delete Order"
+                              className="px-2.5 py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded text-xs font-medium cursor-pointer transition border border-red-200"
+                            >
+                              Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );

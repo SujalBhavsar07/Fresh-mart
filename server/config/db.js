@@ -3,7 +3,7 @@ import dns from 'dns';
 import { initSingleAdmin } from './initAdmin.js';
 import { initSingleSeller } from './initSeller.js';
 import { seedDatabase } from '../scripts/seedDatabase.js';
-import { migrateExistingOrdersUserName } from '../controllers/orderController.js';
+import { migrateExistingOrdersUserName, cleanupDummyOrdersAndProducts } from '../controllers/orderController.js';
 import { migrateUsers } from '../controllers/userController.js';
 
 // Resolve MongoDB Atlas SRV records
@@ -57,6 +57,7 @@ const connectDB = async () => {
       await initSingleSeller();
       await seedDatabase();
       await migrateExistingOrdersUserName();
+      await cleanupDummyOrdersAndProducts();
       await migrateUsers();
     } catch (initError) {
       console.warn('Post-DB connection initialization warning:', initError.message);

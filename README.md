@@ -211,7 +211,7 @@ Grocery-Delivery-app(new)/
 
 
 
-#   , Indian spices and masalas, Snacks & Biscuits, Oil & Ghee
+#   dry Fruit , Indian spices and masalas, Snacks & Biscuits, Oil & Ghee
 
 
 

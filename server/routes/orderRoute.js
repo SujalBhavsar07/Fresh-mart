@@ -8,6 +8,7 @@ import {
   updateOrderPayment,
   cancelUserOrder,
   cancelOrderItem,
+  deleteOrder,
 } from '../controllers/orderController.js';
 import { authUser, authSeller } from '../middlewares/auth.js';
 
@@ -21,5 +22,7 @@ orderRouter.post('/cancel-item', authUser, cancelOrderItem);
 orderRouter.get('/seller-orders', authSeller, sellerOrders);
 orderRouter.post('/update-status', authSeller, updateOrderStatus);
 orderRouter.post('/update-payment', authSeller, updateOrderPayment);
+orderRouter.post('/delete', authSeller, deleteOrder);
+orderRouter.delete('/:id', authSeller, deleteOrder);
 
 export default orderRouter;
