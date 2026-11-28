@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 const AddProduct = () => {
   const { addProductAction, categories: dbCategories, currency } = useAppContext();
-  const [images, setImages] = useState([null, null, null, null]);
+  const [image, setImage] = useState(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
@@ -19,24 +19,20 @@ const AddProduct = () => {
     ? dbCategories.map((cat) => (typeof cat === 'string' ? cat : (cat.name || cat.text))).filter(Boolean)
     : [];
 
-  const handleImageChange = (index, file) => {
+  const handleImageChange = (file) => {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        const updatedImages = [...images];
-        updatedImages[index] = reader.result; // Data URL string
-        setImages(updatedImages);
+        setImage(reader.result); // Data URL string
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleRemoveImage = (e, index) => {
+  const handleRemoveImage = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const updatedImages = [...images];
-    updatedImages[index] = null;
-    setImages(updatedImages);
+    setImage(null);
   };
 
   const handleSubmit = async (e) => {
@@ -50,8 +46,6 @@ const AddProduct = () => {
     setLoading(true);
 
     try {
-      const validImages = images.filter((img) => img !== null);
-
       const productPayload = {
         name,
         description,
@@ -60,7 +54,8 @@ const AddProduct = () => {
         price: Number(price),
         offerPrice: offerPrice ? Number(offerPrice) : Number(price),
         stock: Number(stock || 10),
-        images: validImages.length > 0 ? validImages : [assets.upload_area],
+        image: image || assets.upload_area,
+        images: image ? [image] : [assets.upload_area],
       };
 
       const success = await addProductAction(productPayload);
@@ -73,7 +68,7 @@ const AddProduct = () => {
         setPrice('');
         setOfferPrice('');
         setStock('10');
-        setImages([null, null, null, null]);
+        setImage(null);
       }
     } catch {
       toast.error('Failed to add product. Please try again.');
@@ -87,35 +82,34 @@ const AddProduct = () => {
       <form onSubmit={handleSubmit} className="md:p-8 p-4 space-y-5 max-w-lg">
         {/* Upload Image Section */}
         <div>
-          <p className="text-base font-medium text-gray-800">Product Images</p>
-          <div className="flex flex-wrap items-center gap-3 mt-2">
-            {images.map((image, index) => (
-              <div key={index} className="relative group">
-                <label htmlFor={`image${index}`} className="cursor-pointer block">
-                  <input
-                    onChange={(e) => handleImageChange(index, e.target.files[0])}
-                    accept="image/*"
-                    type="file"
-                    id={`image${index}`}
-                    hidden
-                  />
-                  <img
-                    className="w-24 h-24 object-cover border border-gray-300 rounded-lg hover:opacity-80 transition bg-gray-50"
-                    src={image || assets.upload_area}
-                    alt={`upload preview ${index + 1}`}
-                  />
-                </label>
-                {image && (
-                  <button
-                    type="button"
-                    onClick={(e) => handleRemoveImage(e, index)}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow hover:bg-red-600 transition"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-            ))}
+          <p className="text-base font-medium text-gray-800">Product Image</p>
+          <div className="mt-2">
+            <div className="relative inline-block group">
+              <label htmlFor="product-image" className="cursor-pointer block">
+                <input
+                  onChange={(e) => handleImageChange(e.target.files[0])}
+                  accept="image/*"
+                  type="file"
+                  id="product-image"
+                  hidden
+                />
+                <img
+                  className="w-24 h-24 object-cover border border-gray-300 rounded-lg hover:opacity-80 transition bg-gray-50"
+                  src={image || assets.upload_area}
+                  alt="Upload preview"
+                />
+              </label>
+              {image && (
+                <button
+                  type="button"
+                  onClick={handleRemoveImage}
+                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow hover:bg-red-600 transition"
+                  title="Remove image"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
