@@ -127,11 +127,11 @@ const UserList = () => {
     const q = search.toLowerCase().trim();
     const matchesSearch =
       !q ||
-      u.name?.toLowerCase().includes(q) ||
-      u.email?.toLowerCase().includes(q) ||
-      (u.userId && u.userId.toLowerCase().includes(q)) ||
-      u._id?.toLowerCase().includes(q) ||
-      (u.phone && u.phone.includes(q));
+      String(u.name || '').toLowerCase().includes(q) ||
+      String(u.email || '').toLowerCase().includes(q) ||
+      String(u.userId || '').toLowerCase().includes(q) ||
+      String(u._id || '').toLowerCase().includes(q) ||
+      String(u.phone || '').includes(q);
 
     const matchesStatus =
       statusFilter === 'all' ||

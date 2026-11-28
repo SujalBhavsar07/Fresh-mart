@@ -9,6 +9,8 @@ const Orders = () => {
   // Seller orders data state
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
 
   const fetchSellerOrders = useCallback(async () => {
     if (!sellerToken) {
@@ -116,6 +118,27 @@ const Orders = () => {
     }
   };
 
+  const filteredOrders = orders.filter((order) => {
+    const q = searchTerm.toLowerCase().trim();
+    const addressObj = typeof order.address === 'object' ? order.address : { street: order.address };
+    const customerName = order.userName || addressObj.fullName || (addressObj.firstName ? `${addressObj.firstName} ${addressObj.lastName || ''}`.trim() : '');
+    const phone = order.phone || addressObj.phone || '';
+    const itemsText = (order.items || []).map((i) => i.name || i.product?.name || '').join(' ');
+
+    const matchesSearch =
+      !q ||
+      order._id?.toLowerCase().includes(q) ||
+      customerName.toLowerCase().includes(q) ||
+      phone.includes(q) ||
+      itemsText.toLowerCase().includes(q);
+
+    const matchesStatus =
+      statusFilter === 'All' ||
+      order.status?.toLowerCase() === statusFilter.toLowerCase();
+
+    return matchesSearch && matchesStatus;
+  });
+
   if (loading) {
     return (
       <div className="flex-1 py-10 text-center text-gray-500">
@@ -127,11 +150,47 @@ const Orders = () => {
   return (
     <div className="flex-1 py-10 flex flex-col justify-between">
       <div className="w-full md:p-10 p-4">
-        <div className="flex items-center justify-between pb-4">
-          <h2 className="text-lg font-medium text-gray-800">Orders Management</h2>
-          <span className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full border border-gray-200">
-            Total Orders: {orders.length}
-          </span>
+        {/* Header & Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 gap-3">
+          <div>
+            <h2 className="text-lg font-medium text-gray-800">Orders Management</h2>
+            <p className="text-xs text-gray-500">Manage customer grocery orders and statuses</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            {/* Status Filter */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-1.5 border border-gray-300 rounded text-sm outline-none focus:border-primary bg-white cursor-pointer"
+            >
+              <option value="All">All Statuses ({orders.length})</option>
+              <option value="Order Placed">Order Placed</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+
+            {/* Search Input */}
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search by ID, name, phone, item..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="px-3 pr-7 py-1.5 border border-gray-300 rounded text-sm outline-none focus:border-primary w-full sm:w-64"
+              />
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         {orders.length === 0 ? (
@@ -156,7 +215,8 @@ const Orders = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
-                  {orders.map((order) => {
+                  {filteredOrders.length > 0 ? (
+                    filteredOrders.map((order) => {
                     const addressObj = typeof order.address === 'object' ? order.address : { street: order.address };
                     const customerName = order.userName || addressObj.fullName || (addressObj.firstName ? `${addressObj.firstName} ${addressObj.lastName || ''}`.trim() : 'Customer');
                     const customerPhone = order.phone || addressObj.phone || 'N/A';
@@ -275,7 +335,14 @@ const Orders = () => {
                         </td>
                       </tr>
                     );
-                  })}
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan="8" className="text-center py-8 text-gray-400 text-sm">
+                      No orders found matching "{searchTerm}".
+                    </td>
+                  </tr>
+                )}
                 </tbody>
               </table>
             </div>

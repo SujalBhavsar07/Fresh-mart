@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { getAssetUrl } from '../../assets/assets';
+import { matchesProductSearch } from '../../utils/searchHelper';
 
 const ProductList = () => {
   const { products, categories: dbCategories, currency, toggleStockAction, deleteProductAction, updateProductAction } = useAppContext();
@@ -52,12 +53,10 @@ const ProductList = () => {
 
   // Filter products by search term AND selected MongoDB category
   const filteredProducts = (products || []).filter((product) => {
-    const matchesSearch =
-      product.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.category?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory =
       selectedCategory === 'All' ||
       product.category?.toLowerCase() === selectedCategory.toLowerCase();
+    const matchesSearch = matchesProductSearch(product, searchTerm, dbCategories);
     return matchesSearch && matchesCategory;
   });
 

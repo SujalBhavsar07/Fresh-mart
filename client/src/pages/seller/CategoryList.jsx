@@ -203,10 +203,16 @@ const CategoryList = () => {
     }
   };
 
-  // Filter categories by search term
+  // Filter categories by search term across name, text, path, and description
   const filteredCategories = (dbCategories || []).filter((cat) => {
-    const catName = cat.name || cat.text || '';
-    return catName.toLowerCase().includes(searchTerm.toLowerCase().trim());
+    const q = searchTerm.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      String(cat.name || '').toLowerCase().includes(q) ||
+      String(cat.text || '').toLowerCase().includes(q) ||
+      String(cat.path || '').toLowerCase().includes(q) ||
+      String(cat.description || '').toLowerCase().includes(q)
+    );
   });
 
   return (
